@@ -4,6 +4,8 @@ const { broadcast } = require('../hub');
 
 const INTERVAL_MS = 2000;
 const MAX_LEGAL_BALLS = 30;
+const KEEP_BALLS = 1800; // about 1 hour of history
+
 const BATTERS = ['Rohit', 'Gill', 'Kohli', 'Iyer', 'Pant', 'Hardik', 'Jadeja', 'Ashwin', 'Shami', 'Bumrah', 'Siraj'];
 const BOWLERS = ['Starc', 'Cummins', 'Hazlewood', 'Zampa', 'Maxwell'];
 
@@ -39,6 +41,14 @@ async function nextState(matchId) {
 
 const stateCache = new Map();
 
+// The demo match never ends, so delete balls older than the last KEEP_BALLS.
+function pruneOldBalls(matchId, lastSeq) {
+  if (lastSeq % 50 !== 0) return;
+  pool
+    .query('DELETE FROM balls WHERE match_id=$1 AND seq <= $2', [matchId, lastSeq - KEEP_BALLS])
+    .catch((e) => console.error('prune failed:', e.message));
+}
+
 async function doEmit(matchId) {
   let st = stateCache.get(matchId) || (await nextState(matchId));
   if (st.legal >= MAX_LEGAL_BALLS || st.wickets >= 10) {
@@ -66,6 +76,7 @@ async function doEmit(matchId) {
       wickets: st.wickets + (row.is_wicket ? 1 : 0),
     });
     broadcast(matchId, { type: 'ball', ...row });
+    pruneOldBalls(matchId, row.seq);
     return row;
   } catch (e) {
     stateCache.delete(matchId);
