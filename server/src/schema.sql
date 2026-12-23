@@ -38,3 +38,4 @@ CREATE TABLE IF NOT EXISTS balls (
 INSERT INTO matches (id, title, team_a, team_b)
 VALUES ('demo', 'Demo Match: India vs Australia', 'India', 'Australia')
 ON CONFLICT DO NOTHING;
+CREATE INDEX IF NOT EXISTS balls_match_innings_idx ON balls (match_id, innings);

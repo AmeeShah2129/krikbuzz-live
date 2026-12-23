@@ -6,4 +6,6 @@ const pool = new Pool({
   ssl: { rejectUnauthorized: false },
 });
 
+pool.on('error', (e) => console.error('Idle database connection lost:', e.message));
+
 module.exports = pool;
