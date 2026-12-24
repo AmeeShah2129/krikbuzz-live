@@ -1,3 +1,5 @@
+-- Safe to run many times. The server also runs this file every time it starts.
+
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
@@ -15,6 +17,10 @@ CREATE TABLE IF NOT EXISTS matches (
   status TEXT NOT NULL DEFAULT 'live',
   last_seq INTEGER NOT NULL DEFAULT 0
 );
+
+-- state = who is batting, the score and so on, saved together with every ball.
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS state JSONB;
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS last_ball_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS balls (
   id SERIAL PRIMARY KEY,
@@ -35,7 +41,38 @@ CREATE TABLE IF NOT EXISTS balls (
   UNIQUE (match_id, seq)
 );
 
+-- The demo match repeats forever. game counts the repeats: 1, 2, 3...
+ALTER TABLE balls ADD COLUMN IF NOT EXISTS game INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS predictions (
+  id SERIAL PRIMARY KEY,
+  match_id TEXT NOT NULL REFERENCES matches(id),
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  game INTEGER NOT NULL,
+  innings INTEGER NOT NULL,
+  over_no INTEGER NOT NULL,
+  bucket TEXT NOT NULL CHECK (bucket IN ('0-5','6-10','11+')),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','scored','void')),
+  over_runs INTEGER,
+  points INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE (match_id, user_id, game, innings, over_no)
+);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id SERIAL PRIMARY KEY,
+  match_id TEXT NOT NULL REFERENCES matches(id),
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS predictions_over_idx ON predictions (match_id, game, innings, over_no);
+CREATE INDEX IF NOT EXISTS chat_match_idx ON chat_messages (match_id, id);
+
 INSERT INTO matches (id, title, team_a, team_b)
 VALUES ('demo', 'Demo Match: India vs Australia', 'India', 'Australia')
 ON CONFLICT DO NOTHING;
-CREATE INDEX IF NOT EXISTS balls_match_innings_idx ON balls (match_id, innings);
+
+-- An earlier version used this index. Nothing needs it now.
+DROP INDEX IF EXISTS balls_match_innings_idx;
