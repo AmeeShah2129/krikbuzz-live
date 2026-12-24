@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krikbuzz Live: India vs Australia</title>
+  <meta name="description" content="Live ball-by-ball cricket score with over predictions, fan chat and questions about the match.">
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23b3261e'/><path d='M11 2c5 9 5 19 0 28M21 2c-5 9-5 19 0 28' stroke='white' stroke-width='2' fill='none'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the match</a>
+
+  <header>
+    <div class="top">
+      <h1>Krikbuzz Live</h1>
+      <span id="connection" class="connection" data-state="connecting" role="status">Connecting</span>
+      <span id="account"></span>
+    </div>
+
+    <section class="board" aria-label="Live score">
+      <p id="teams" class="teams">Loading the match</p>
+      <p class="total"><span id="total">–/–</span> <span id="overs" class="overs"></span></p>
+      <p id="situation" class="situation"></p>
+      <p id="players" class="players"></p>
+      <ol id="this-over" class="this-over" aria-label="Balls in this over"></ol>
+    </section>
+    <!-- Screen readers hear overs and big moments only. Every ball would be too much. -->
+    <p id="announcer" class="sr-only" aria-live="polite"></p>
+  </header>
+
+  <nav id="tabs" aria-label="Sections">
+    <button type="button" data-tab="live" aria-current="true">Balls</button>
+    <button type="button" data-tab="predict">Predict</button>
+    <button type="button" data-tab="chat">Chat</button>
+    <button type="button" data-tab="ask">Ask</button>
+  </nav>
+
+  <main id="main" data-tab="live" tabindex="-1">
+    <section class="panel live" aria-labelledby="live-title">
+      <h2 id="live-title">Ball by ball</h2>
+      <div id="admin" hidden>
+        <button type="button" id="simulate" class="secondary">Bowl a ball now</button>
+        <span id="simulate-status" role="status"></span>
+      </div>
+      <ol id="balls" class="balls"><li class="note">Loading balls…</li></ol>
+    </section>
+
+    <section class="panel predict" aria-labelledby="predict-title">
+      <h2 id="predict-title">Predict the next over</h2>
+      <p id="predict-question">Loading…</p>
+      <div id="buckets" class="buckets" role="group" aria-labelledby="predict-question"></div>
+      <p id="predict-status" class="note" role="status"></p>
+      <div id="my-picks"></div>
+      <h2>Leaderboard</h2>
+      <div id="leaderboard"><p class="note">Loading…</p></div>
+    </section>
+
+    <section class="panel chat" aria-labelledby="chat-title">
+      <h2 id="chat-title">Fan chat</h2>
+      <ol id="messages" class="messages" role="log" aria-label="Chat messages" tabindex="0"><li class="note">Loading chat…</li></ol>
+      <form id="chat-form" hidden>
+        <label for="chat-text">Your message</label>
+        <div class="row">
+          <input id="chat-text" maxlength="300" autocomplete="off" required>
+          <button>Send</button>
+        </div>
+      </form>
+      <button type="button" id="chat-login" class="secondary" hidden>Log in to chat</button>
+      <p id="chat-status" class="error" role="alert"></p>
+    </section>
+
+    <section class="panel ask" aria-labelledby="ask-title">
+      <h2 id="ask-title">Ask the match</h2>
+      <p class="note">Answers come only from the balls bowled in this match.</p>
+      <div id="suggestions" class="suggestions"></div>
+      <form id="ask-form">
+        <label for="ask-text">Your question</label>
+        <div class="row">
+          <input id="ask-text" maxlength="300" autocomplete="off" required>
+          <button>Ask</button>
+        </div>
+      </form>
+      <div id="answers" class="answers" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <dialog id="auth" aria-labelledby="auth-title">
+    <form id="auth-form">
+      <h2 id="auth-title">Log in</h2>
+      <div id="name-field" hidden>
+        <label for="name">Name</label>
+        <input id="name" name="name" maxlength="40" autocomplete="nickname">
+      </div>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" minlength="6" autocomplete="current-password" required>
+      <p id="auth-error" class="error" role="alert"></p>
+      <button id="auth-submit">Log in</button>
+      <button type="button" id="auth-switch" class="link">New here? Create an account</button>
+      <button type="button" id="auth-close" class="link">Cancel</button>
+    </form>
+  </dialog>
+
+  <noscript><p class="note">This page needs JavaScript to show live scores.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
