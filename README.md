@@ -57,12 +57,12 @@ npm run test:live                 # live feed: timing, replay, 50 viewers at onc
 
 Add a URL to test another server: `npm run test:live -- https://krikbuzz-live-4nu8.onrender.com`
 
-Live feed check on the deployed app, 23 Dec 2026, before the predictions, chat and AI update:
+Live feed check on the deployed app, 24 Dec 2026:
 
 | Check | Limit | Result |
 |---|---|---|
-| Slowest gap between balls | 3 s | 2.02 s |
-| First to last of 50 viewers getting a ball | 1 s | 33 ms |
+| Slowest gap between balls | 3 s | 2.00 s |
+| First to last of 50 viewers getting a ball | 1 s | 42 ms |
 | Reconnect | no gaps, no repeats | passed |
 
 ## API
@@ -88,7 +88,7 @@ Send the login token as `Authorization: Bearer <token>`.
 
 ## How AI was used
 
-**In the app** (Groq, optional): commentary for some big moments, a second check on chat messages, and working out which question a fan asked. AI never supplies a number. See [ARCHITECTURE.md](ARCHITECTURE.md#how-ai-is-kept-honest).
+**In the app** (Google Gemini, optional): commentary for some big moments, a second check on chat messages, and working out which question a fan asked. AI never supplies a number. See [ARCHITECTURE.md](ARCHITECTURE.md#how-ai-is-kept-honest).
 
 **To build it:** I used an AI assistant throughout.
 

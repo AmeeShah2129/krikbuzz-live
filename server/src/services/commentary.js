@@ -3,9 +3,10 @@ const hub = require('../hub');
 const { TEAMS } = require('./cricket');
 const { askLLM, isEnabled } = require('./llm');
 
-// The free AI plan allows about 100 calls a day and we bowl 43,200 balls a day.
+// The free AI plan allows about 500 calls a day and we bowl 43,200 balls a day.
+// Chat checks and questions share that limit, so commentary gets only part of it.
 // So AI writes the big moments while someone is watching; templates do the rest.
-const DAILY_LIMIT = 90;
+const DAILY_LIMIT = 200;
 const MIN_GAP_MS = 15000;
 
 const PLAYERS = Object.values(TEAMS).flat();

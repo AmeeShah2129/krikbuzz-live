@@ -3,6 +3,7 @@ const { createLimiter } = require('./rateLimit');
 const { hasBadWords } = require('./moderation');
 const { templateLine, isGrounded } = require('./commentary');
 const { matchRules } = require('./ask');
+const { parseJson } = require('./llm');
 
 describe('prediction points', () => {
   test('bucket edges', () => {
@@ -76,4 +77,10 @@ describe('ask the match', () => {
   test('anything unclear is not guessed', () => {
     expect(matchRules('Tell me a joke')).toBeNull();
   });
+});
+
+test('AI replies are read safely, even when they are messy', () => {
+  expect(parseJson('```json\n{"abusive": true}\n```')).toEqual({ abusive: true });
+  expect(parseJson('Sorry, I cannot help')).toBeNull();
+  expect(parseJson('{broken')).toBeNull();
 });

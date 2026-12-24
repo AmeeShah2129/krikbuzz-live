@@ -115,11 +115,7 @@ Reply with JSON only: {"intent": "...", "player": "name or null"}`;
 
 async function askAI(question) {
   const reply = await askLLM('ask', PROMPT, question, { json: true, timeoutMs: 5000 });
-  try {
-    return JSON.parse(reply) || { intent: 'none' };
-  } catch {
-    return { intent: 'none' };
-  }
+  return reply || { intent: 'none' };
 }
 
 function buildFacts(data) {

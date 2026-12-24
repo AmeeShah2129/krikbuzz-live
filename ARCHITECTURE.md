@@ -8,7 +8,7 @@ flowchart LR
   T --> P[(Postgres)]
   S -- "after saving" --> H
   S -. "not waited for" .-> C[commentary.js]
-  C -. optional .-> G[Groq AI]
+  C -. optional .-> G[Google Gemini]
   C --> H
   E --> P
   E --> H
@@ -57,11 +57,11 @@ The browser waits 1, 2, 4, 8, then 15 seconds between tries, with some randomnes
 
 - **Ask the match:** AI only picks a question type from a fixed list, such as `top_scorer`. Our code works out the answer from stored balls. Anything else is refused. Common questions are matched by simple rules and never reach the AI.
 - **Commentary:** AI sees only that ball's data. The line is rejected if it has an extra number, a wrong player, or a four, six or wicket that didn't happen. A template is used instead.
-- **Chat:** a word list runs first. AI is a second check with a 1.5 second limit. If AI is down, the word list decides.
+- **Chat:** a word list runs first. AI is a second check with a 2.5 second limit. If AI is down, the word list decides.
 
 These commentary checks catch common inventions but not every possible one, such as a made-up shot type.
 
-Groq's free plan allows about 100 calls a day for each model, and the match has 43,200 balls a day. So AI commentary is limited to wickets, fours and sixes while someone is watching, at most 90 a day.
+Gemini's free plan allows about 500 calls a day for the model we use, and the match has 43,200 balls a day. So AI commentary is limited to wickets, fours and sixes while someone is watching, at most 200 a day. The rest is left for chat checks and questions.
 
 ## Trade-offs
 
@@ -70,6 +70,7 @@ Groq's free plan allows about 100 calls a day for each model, and the match has 
 | One server process | Simple, and fits the free plan | No backup server; rate limits and the viewer list live in its memory |
 | Keep only the last 1,800 balls (about 1 hour) | Ten days of balls made a full replay use more memory than the server has | Fans away for longer miss the older balls |
 | Current game kept in memory | Scores and questions don't reload every ball | The code must keep it in step with the database |
+| Free AI plan | No cost | Google may use the text we send, such as chat messages, to improve its products |
 | Plain HTML, CSS and JavaScript | No build step, small page | More hand-written screen updates than with a framework |
 | If AI moderation fails, the message goes through the word list only | Chat keeps working | Subtle abuse can get through |
 

@@ -43,12 +43,8 @@ Reply with JSON only: {"abusive": true} or {"abusive": false}`;
 // Step 2: the AI catches what the list misses. If it fails, step 1 decides.
 async function isAbusive(text) {
   if (hasBadWords(text)) return true;
-  const reply = await askLLM('moderation', PROMPT, text, { json: true, timeoutMs: 1500 });
-  try {
-    return JSON.parse(reply)?.abusive === true;
-  } catch {
-    return false;
-  }
+  const reply = await askLLM('moderation', PROMPT, text, { json: true, timeoutMs: 2500 });
+  return reply?.abusive === true;
 }
 
 module.exports = { hasBadWords, isAbusive };
