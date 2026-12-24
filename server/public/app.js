@@ -77,6 +77,23 @@ function announce(ball) {
   else if (ball.runs_bat >= 4) $('announcer').textContent = `${ball.batter} hits ${ball.runs_bat}.`;
 }
 
+// The full scorecard loads when opened, and again after every over.
+async function loadScorecard() {
+  if (!$('scorecard').open) return;
+  try {
+    const { scorecard } = await api(`${MATCH}/scoreboard`);
+    $('scorecard-tables').replaceChildren(note('Updates after every over.'), ...scorecard.flatMap((card) => [
+      table(`${card.innings === 1 ? 'India' : 'Australia'} batting`, ['Batter', 'Runs', 'Balls', '4s', '6s'],
+        card.batters.map((b) => cells([b.out ? `${b.name} (out)` : b.name, b.runs, b.balls, b.fours, b.sixes]))),
+      table(`${card.innings === 1 ? 'Australia' : 'India'} bowling`, ['Bowler', 'Overs', 'Runs', 'Wickets'],
+        card.bowlers.map((b) => cells([b.name, b.overs, b.runs, b.wickets]))),
+    ]));
+  } catch (e) {
+    $('scorecard-tables').replaceChildren(note(e.message));
+  }
+}
+$('scorecard').addEventListener('toggle', loadScorecard);
+
 // ---- Predictions ----
 
 const samePick = (p) => score.nextPrediction && p.game === score.game
@@ -216,6 +233,7 @@ async function ask(question) {
     answer.textContent = e.message;
   }
   button.disabled = false;
+  return answer.textContent;
 }
 
 $('ask-form').addEventListener('submit', (event) => {
@@ -231,6 +249,47 @@ $('suggestions').append(...SUGGESTIONS.map((question) => {
   button.addEventListener('click', () => ask(question));
   return button;
 }));
+
+// Ask by voice: the browser turns speech into text, we ask the same way as typing,
+// and the browser reads the answer aloud.
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VOICE_ERRORS = {
+  'not-allowed': 'The microphone is blocked. Allow it in your browser settings and try again.',
+  'no-speech': 'I didn’t hear anything. Please try again.',
+};
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  const speech = new SpeechSynthesisUtterance(text.replace(/(\d+)\/(\d+)/, '$1 for $2')); // "95/4" is said "95 for 4"
+  speech.lang = 'en-IN';
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+}
+
+if (Recognition) {
+  const button = $('voice');
+  const recognition = new Recognition();
+  recognition.lang = 'en-IN';
+  let listening = false;
+  const setListening = (on) => {
+    listening = on;
+    button.setAttribute('aria-pressed', String(on));
+    button.textContent = on ? 'Listening… tap to stop' : 'Ask by voice';
+  };
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    if (listening) return recognition.stop();
+    window.speechSynthesis?.cancel();
+    $('voice-status').textContent = '';
+    setListening(true);
+    recognition.start();
+  });
+  recognition.onresult = async (event) => speak(await ask(event.results[0][0].transcript));
+  recognition.onerror = (event) => {
+    if (event.error !== 'aborted') $('voice-status').textContent = VOICE_ERRORS[event.error] || 'Voice did not work. Please type your question.';
+  };
+  recognition.onend = () => setListening(false);
+}
 
 // ---- Log in and sign up ----
 
@@ -338,6 +397,7 @@ function onMessage(msg) {
   } else if (msg.type === 'leaderboard') { // sent after every over
     leaderboard = msg.leaderboard;
     renderLeaderboard();
+    loadScorecard();
     if (myPicks.some((p) => p.status === 'open')) loadMyPicks();
     if (score) $('announcer').textContent = `End of over. ${score.battingTeam} ${score.runs} for ${score.wickets}.`;
   }

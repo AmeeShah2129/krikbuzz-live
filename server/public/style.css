@@ -104,6 +104,11 @@ input {
 .balls .chip { justify-self: start; }
 .balls p { overflow-wrap: anywhere; }
 
+#scorecard { margin-bottom: 0.75rem; }
+#scorecard summary { min-height: 2.75rem; display: flex; align-items: center; color: var(--green); font-weight: 600; text-decoration: underline; cursor: pointer; }
+#scorecard table { margin-bottom: 1rem; }
+#scorecard th:not(:first-child), #scorecard td:not(:first-child) { text-align: right; padding-right: 0.25rem; }
+
 /* Predictions */
 .buckets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0.75rem 0; }
 .buckets button { min-height: 4rem; padding: 0.25rem; background: #fff; color: var(--green); line-height: 1.2; }
@@ -127,7 +132,9 @@ tr.me td { font-weight: 700; }
 .messages strong { margin-right: 0.375rem; }
 .suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
 .suggestions button { font-weight: 500; font-size: 0.9375rem; padding: 0 0.75rem; }
-.answers { margin-top: 1rem; }
+#voice { margin-top: 0.75rem; }
+#voice[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.answers { margin-top: 0.5rem; }
 .answers div { padding: 0.75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 
 /* Log in */
