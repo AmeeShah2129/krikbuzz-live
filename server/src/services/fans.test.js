@@ -58,6 +58,9 @@ describe('commentary', () => {
     const wicket = { ...ball, runs_bat: 0, is_wicket: true };
     expect(isGrounded('Starc strikes! Kohli departs.', wicket)).toBe(true);
     expect(isGrounded('Starc strikes! Kohli departs without scoring.', wicket)).toBe(false);
+    expect(isGrounded('Gone! Starc traps Kohli right in front.', wicket)).toBe(false);
+    expect(isGrounded('Edged and taken! Starc removes Kohli.', wicket)).toBe(false);
+    expect(isGrounded('Kohli drives Starc through the covers!', ball)).toBe(false);
     expect(isGrounded(null, ball)).toBe(false);
   });
 });

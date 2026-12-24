@@ -56,7 +56,7 @@ The browser waits 1, 2, 4, 8, then 15 seconds between tries, with some randomnes
 ## How AI is kept honest
 
 - **Ask the match:** AI only picks a question type from a fixed list, such as `top_scorer`. Our code works out the answer from stored balls. Anything else is refused. Common questions are matched by simple rules and never reach the AI.
-- **Commentary:** AI never sees the score. Every line is checked against its ball and rejected if it has an extra number, a wrong player, a milestone, how the batter got out, or runs or a wicket that didn't happen.
+- **Commentary:** AI never sees the score. Every line is checked against its ball and rejected if it has an extra number, a wrong player, a milestone, how the batter got out, where the ball went, or runs or a wicket that didn't happen.
 - **Chat:** a word list runs first. AI is a second check with a 2.5 second limit. If AI is down, the word list decides.
 
 These commentary checks catch common inventions but not every possible one, such as a made-up shot type.
@@ -66,7 +66,7 @@ These commentary checks catch common inventions but not every possible one, such
 Gemini's free plan allows about 500 calls a day, and the match has 43,200 balls a day. One call per ball is not possible, so there are three levels:
 
 1. **Big moments** (wickets, fours, sixes) get their own call while someone is watching, at most 200 a day and 15 seconds apart.
-2. **All other balls** use a set of AI-written lines. One call an hour writes about 70 lines, sorted by what happened. Our code picks a line for the ball and fills in the names.
+2. **All other balls** use a set of AI-written lines. One call an hour writes about 100 lines, sorted by what happened. Our code picks a line for the ball and fills in the names.
 3. **Built-in lines** are used if AI is off or its lines fail the checks.
 
 ## Trade-offs

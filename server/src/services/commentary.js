@@ -49,11 +49,13 @@ const CLAIMS = [
   [/\bno-?ball\b/i, (b) => b.extra_type === 'noball'],
 ];
 
-// One ball's data can never prove these: milestones, counts, history, how a batter got out.
+// One ball's data can never prove these: milestones, counts and history,
+// how a batter got out, or where the ball went.
 const NEVER = [
   /\b(fifty|half-century|century|hundred|hat-?trick|record|duck|without scoring|again|another|back-to-back|consecutive|km\/?h|mph|met(er|re)s?)\b/i,
   /\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+(teen|tie)th|opening|final|last)\b/i,
-  /\b(bowled|caught|catch|lbw|stumped|stumps|run out)\b/i,
+  /\b(bowled|caught|catch|lbw|stumped|stumps|run out|edge[ds]?|nick(s|ed)?|taken|trap(s|ped)?|in front|plumb|timber|castled)\b/i,
+  /\b((leg|off) side|outside (off|leg)|down leg|infield|outfield|slips?|covers?|point|mid-?(on|off|wicket)|(fine|square) leg|long-?(on|off))\b/i,
 ];
 
 function isGrounded(line, ball) {
@@ -69,9 +71,9 @@ function isGrounded(line, ball) {
 // ---- 1. A fresh set of AI lines every hour ----
 
 const LINES_PROMPT = `Write live cricket commentary lines, 14 words at most each, lively and all different.
-Reply with JSON only. Keys: wicket, wide, noball, 0, 1, 2, 3, 4, 6 (a number means runs off the bat). Each value is a list of 8 lines.
+Reply with JSON only. Keys: wicket, wide, noball, 0, 1, 2, 3, 4, 6 (a number means runs off the bat). Each value is a list of 12 lines.
 Use {batter} and {bowler} for the names, for example "{batter} works {bowler} away for a single."
-Never mention scores, milestones, over or ball numbers, speeds, distances, fielders, earlier balls or how a batter got out.`;
+Never mention scores, milestones, over or ball numbers, speeds, distances, fielders, field positions, where the ball went, earlier balls, edges or how a batter got out.`;
 
 let aiLines = {};
 let nextRefresh = 0;
