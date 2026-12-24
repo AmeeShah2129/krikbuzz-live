@@ -1,3 +1,3 @@
-Krikbuzz Live is a cricket match page with a ball every 2 seconds, saved to Postgres before it is sent. Fans who drop off get every missed ball back, with no repeats.
-Fans predict runs per over (locked on the server at the first ball), climb a leaderboard and chat with rate limits and moderation.
-AI writes commentary for some big moments and sorts questions, but every number in an answer comes from stored balls. The app keeps working when AI is down.
+Krikbuzz Live is a cricket match centre: live score, over predictions, leaderboard, chat, AI commentary, and questions by text or voice.
+Built with Node, Express, WebSockets and Postgres. Each ball is saved before it is sent, so fans who reconnect get every missed ball in order. Gemini writes commentary and sorts questions, but code works out every number in an answer.
+Next: two servers sharing one live feed through Redis, and an AI innings summary.

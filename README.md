@@ -26,11 +26,13 @@ These are demo accounts. The admin's only extra power is the "Bowl a ball now" b
 | Predictions: locked at the over's first ball, one per over, 10/3/0 points | Done |
 | Leaderboard | Done |
 | Chat with rate limit and moderation | Done |
-| Commentary: AI for some big moments, templates for the rest | Done |
+| AI commentary for every ball, with built-in lines as a backup | Done |
 | Ask the match, with refusals | Done |
+| Full scorecard for batters and bowlers | Done |
+| Bonus: ask the match by voice, and hear the answer (Chrome, Edge and Safari) | Done |
 | Phone-first page with loading, empty and error states | Done |
 | Two servers sharing one live feed (Redis) | Not built |
-| Innings summary, installable app (PWA) | Not built |
+| AI innings summary, push notifications, offline app (PWA) | Not built |
 
 ## Run it on your computer
 
@@ -50,7 +52,7 @@ Use a separate database for local work. Each running server adds balls to the `d
 ## Tests
 
 ```bash
-npm test                          # rules, points, locking, rate limit, word filter, refusals
+npm test                          # rules, points, locking, rate limit, word filter, AI checks
 npm run test:api                  # every endpoint, on a running server
 npm run test:live                 # live feed: timing, replay, 50 viewers at once
 ```
@@ -88,7 +90,7 @@ Send the login token as `Authorization: Bearer <token>`.
 
 ## How AI was used
 
-**In the app** (Google Gemini, optional): commentary for some big moments, a second check on chat messages, and working out which question a fan asked. AI never supplies a number. See [ARCHITECTURE.md](ARCHITECTURE.md#how-ai-is-kept-honest).
+**In the app** (Google Gemini, optional): commentary, a second check on chat messages, and working out which question a fan asked. AI never supplies a number in an answer. See [ARCHITECTURE.md](ARCHITECTURE.md#how-ai-is-kept-honest).
 
 **To build it:** I used an AI assistant throughout.
 
