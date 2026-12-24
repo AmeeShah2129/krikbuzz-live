@@ -18,7 +18,7 @@ function parseJson(text) {
 }
 
 // `job` is only used in the log. With json: true the reply is an object, not text.
-async function askLLM(job, system, user, { timeoutMs = 3000, json = false } = {}) {
+async function askLLM(job, system, user, { timeoutMs = 3000, json = false, maxTokens = 300 } = {}) {
   if (!isEnabled() || Date.now() < pausedUntil) return null;
   try {
     const res = await fetch(URL, {
@@ -31,7 +31,7 @@ async function askLLM(job, system, user, { timeoutMs = 3000, json = false } = {}
       body: JSON.stringify({
         model: MODEL,
         reasoning_effort: 'minimal',
-        max_tokens: 300,
+        max_tokens: maxTokens,
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       }),
     });

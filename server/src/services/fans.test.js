@@ -1,7 +1,7 @@
 const { bucketFor, pointsFor, validate } = require('./predictions');
 const { createLimiter } = require('./rateLimit');
 const { hasBadWords } = require('./moderation');
-const { templateLine, isGrounded } = require('./commentary');
+const { builtInLine, isGrounded, checkLines } = require('./commentary');
 const { matchRules } = require('./ask');
 const { parseJson } = require('./llm');
 
@@ -45,8 +45,8 @@ describe('word filter', () => {
 
 describe('commentary', () => {
   const ball = { seq: 7, over_no: 3, ball_in_over: 2, batter: 'Kohli', bowler: 'Starc', runs_bat: 4, extras: 0, is_wicket: false };
-  test('templates use the names of this ball', () => {
-    expect(templateLine(ball)).toMatch(/Kohli/);
+  test('built-in lines use the names of this ball', () => {
+    expect(builtInLine(ball)).toMatch(/Kohli/);
   });
   test('invented facts are rejected', () => {
     expect(isGrounded('Kohli drives Starc for four!', ball)).toBe(true);
@@ -54,8 +54,25 @@ describe('commentary', () => {
     expect(isGrounded('Kohli smashes Starc for a six!', ball)).toBe(false);
     expect(isGrounded('Rohit and Kohli enjoy that one off Starc', ball)).toBe(false);
     expect(isGrounded('What a lovely shot that was!', ball)).toBe(false);
+    expect(isGrounded('Kohli hits Starc for four in the final over!', ball)).toBe(false);
+    const wicket = { ...ball, runs_bat: 0, is_wicket: true };
+    expect(isGrounded('Starc strikes! Kohli departs.', wicket)).toBe(true);
+    expect(isGrounded('Starc strikes! Kohli departs without scoring.', wicket)).toBe(false);
     expect(isGrounded(null, ball)).toBe(false);
   });
+});
+
+test('only AI lines that fit their kind of ball are kept', () => {
+  const kept = checkLines({
+    4: ['{batter} finds the boundary off {bowler}!', '{batter} hits {bowler} for a six!', '{batter} brings up his fifty!'],
+    wicket: ['{bowler} gets {batter}, caught at slip!', '{bowler} removes {batter}, what a moment!'],
+    0: 'not a list',
+  });
+  expect(kept).toEqual({
+    4: ['{batter} finds the boundary off {bowler}!'],
+    wicket: ['{bowler} removes {batter}, what a moment!'],
+  });
+  expect(checkLines(null)).toEqual({});
 });
 
 describe('ask the match', () => {
@@ -67,6 +84,7 @@ describe('ask the match', () => {
     ['How many wickets have fallen?', 'wickets'],
     ['How many sixes have been hit?', 'boundaries'],
     ['How many runs has Kohli scored?', 'player'],
+    ['Who is batting?', 'at_the_crease'],
   ])('%s -> %s', (question, intent) => {
     expect(matchRules(question).intent).toBe(intent);
   });
@@ -76,6 +94,7 @@ describe('ask the match', () => {
   });
   test('anything unclear is not guessed', () => {
     expect(matchRules('Tell me a joke')).toBeNull();
+    expect(matchRules('Whose wicket tally leads the bowling?')).toBeNull();
   });
 });
 

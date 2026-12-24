@@ -86,7 +86,7 @@ const RULES = [
   [/\b(fours|sixes|boundaries|boundary)\b/i, 'boundaries'],
   [/\b(extras?|wides?|no.?balls?)\b/i, 'extras'],
   [/\b(last|previous|latest) ball\b/i, 'last_ball'],
-  [/\b(who|which).*\b(batting|bowling|crease|strike)\b/i, 'at_the_crease'],
+  [/\bwho(['’]s| is| are)( now| currently)? (batting|bowling|at the crease|on strike)\b/i, 'at_the_crease'],
   [/\bovers?\b.*\b(left|remain\w*|bowled|gone)\b|\bballs? (left|remain\w*)\b/i, 'overs_left'],
   [/\bhow many (wickets|out)\b|\bwickets? (down|lost|fallen)\b/i, 'wickets'],
   [/\bscore\b/i, 'score'],
